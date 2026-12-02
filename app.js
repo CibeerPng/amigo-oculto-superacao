@@ -1,6 +1,6 @@
 // ================== CONFIGURAÇÃO ==================
 // Endereço do Realtime Database do Firebase (termina em firebaseio.com ou firebasedatabase.app)
-const FIREBASE_URL = "";
+const FIREBASE_URL = "https://amigo-oculto-superacao-default-rtdb.firebaseio.com";
 const CAMINHO = "amigoOculto2026";
 
 // Fotos: salve na pasta "fotos" com o nome indicado (ex.: fotos/maykon.jpg)
