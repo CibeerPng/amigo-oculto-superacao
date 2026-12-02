@@ -3,19 +3,31 @@
 const FIREBASE_URL = "https://amigo-oculto-superacao-default-rtdb.firebaseio.com";
 const CAMINHO = "amigoOculto2026";
 
-// Fotos: salve na pasta "fotos" com o nome indicado (ex.: fotos/maykon.jpg)
+// Fotos na pasta "fotos". c = [centro do rosto X%, Y%, zoom] para enquadrar no círculo
 const PESSOAS = [
-  {nome:"Maykon",     foto:"fotos/maykon.jpg"},
-  {nome:"Arthur",     foto:"fotos/arthur.jpg"},
-  {nome:"Elizangela", foto:"fotos/elizangela.jpg"},
-  {nome:"Flaviane",   foto:"fotos/flaviane.jpg"},
-  {nome:"Taynara",    foto:"fotos/taynara.jpg"},
-  {nome:"Thainá",     foto:"fotos/thaina.jpg"},
-  {nome:"Thais",      foto:"fotos/thais.jpg"},
-  {nome:"Debora",     foto:"fotos/debora.jpg"},
-  {nome:"Tinho",      foto:"fotos/tinho.jpg"},
-  {nome:"Paulo",      foto:"fotos/paulo.jpg"},
+  {nome:"Maykon",     foto:"fotos/maykon.webp",     c:[50,45,1.15]},
+  {nome:"Arthur",     foto:"fotos/arthur.png",      c:[44,24,2]},
+  {nome:"Elizangela", foto:"fotos/elizangela.webp", c:[54,37,2.8]},
+  {nome:"Flaviane",   foto:"fotos/flaviane.png",    c:[50,42,1.15]},
+  {nome:"Taynara",    foto:"fotos/taynara.webp",    c:[55,33,1.6]},
+  {nome:"Thainá",     foto:"fotos/thaina.png",      c:[45,40,2.7]},
+  {nome:"Thais",      foto:"fotos/thais.png",       c:[33,23,2.3]},
+  {nome:"Debora",     foto:"fotos/debora.png",      c:[58,23,2.3]},
+  {nome:"Tinho",      foto:"fotos/tinho.webp",      c:[30,30,3.8]},
+  {nome:"Paulo",      foto:"fotos/paulo.webp",      c:[57,14,3.4]},
 ];
+// Centraliza o rosto (ponto c) no círculo, com zoom, sem deixar bordas vazias
+function enquadrar(img){
+  const p = PESSOAS[+img.dataset.p]; if(!p || !p.c || !img.naturalWidth) return;
+  const [fx,fy,z] = [p.c[0]/100, p.c[1]/100, p.c[2]];
+  const a = img.naturalWidth / img.naturalHeight;
+  let px, py, x0=0, x1=1, y0=0, y1=1;
+  if(a < 1){ const H=1/a; y0=(1-H)/2; y1=y0+H; px=fx; py=y0+fy*H; }
+  else     { const W=a;   x0=(1-W)/2; x1=x0+W; px=x0+fx*W; py=fy; }
+  const m = .5/z;
+  px = Math.min(Math.max(px, x0+m), x1-m); py = Math.min(Math.max(py, y0+m), y1-m);
+  img.style.transform = `scale(${z}) translate(${(.5-px)*100}%, ${(.5-py)*100}%)`;
+}
 const BASE = window.BASE || "";
 const DB_URL = (new URLSearchParams(location.search).get("db") || FIREBASE_URL).replace(/\/$/,"");
 
@@ -70,7 +82,8 @@ function embaralhar(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=crypt
 
 // ================== VISUAL ==================
 function iniciais(n){ return n.normalize("NFD").replace(/[̀-ͯ]/g,"").slice(0,1).toUpperCase(); }
-function avatarHTML(p, cls="avatar"){ return `<div class="${cls}">${iniciais(p.nome)}<img src="${BASE+p.foto}" alt="" onerror="this.remove()"></div>`; }
+function imgHTML(p){ return `<img src="${BASE+p.foto}" alt="" data-p="${PESSOAS.indexOf(p)}" onload="enquadrar(this)" onerror="this.remove()">`; }
+function avatarHTML(p, cls="avatar"){ return `<div class="${cls}">${iniciais(p.nome)}${imgHTML(p)}</div>`; }
 PESSOAS.forEach(p=>{ const i=new Image(); i.src=BASE+p.foto; });
 
 function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2200); }
@@ -108,7 +121,7 @@ document.body.insertAdjacentHTML("beforeend", `
 
 const $ = id => document.getElementById(id);
 let girando = false, atual = null;
-function pintarRoleta(p){ $("roleta").innerHTML = iniciais(p.nome) + `<img src="${BASE+p.foto}" alt="" onerror="this.remove()">`; }
+function pintarRoleta(p){ $("roleta").innerHTML = iniciais(p.nome) + imgHTML(p); }
 
 // abre o modal. antesDeSortear(): async, retorna true para continuar (ex.: grava no banco)
 function abrirSorteio({giver, receiver, antesDeSortear, depois, jaRevelado}){
