@@ -43,16 +43,15 @@ async function carregar(){
   if(!st){ box.innerHTML = '<p class="estado">⏳ O organizador ainda não abriu o sorteio. Volte daqui a pouco!</p>'; return; }
 
   const eu = meuRegistro();
-  if(eu && eu.id === st.id && st.feito[eu.g]){
+  // trava: este celular já sorteou -> só pode ver o próprio resultado, nunca sortear de novo
+  if(eu && eu.id === st.id){
     const p = PESSOAS[eu.g];
     box.innerHTML = `<h2>Você já sorteou! 🎅</h2>
       <div class="centro">${avatarHTML(p)}<p class="dica" style="margin-top:10px">Olá, <b>${p.nome}</b>! Seu sorteio já foi feito neste celular.</p>
       <button class="botao" id="btnVer">👀 Ver quem eu tirei e a lista de desejos</button></div>
-      <div id="meuEditor"></div>
-      <p class="dica centro" style="margin-top:16px;font-size:.8rem">Não é você? <a href="#" id="naoSou" style="color:var(--ouro)">Toque aqui</a></p>`;
+      <div id="meuEditor"></div>`;
     montarEditor(document.getElementById("meuEditor"), eu.g, st.desejos[eu.g] || "");
     document.getElementById("btnVer").onclick = ()=>abrirSorteio({giver:eu.g, receiver:st.par[eu.g], jaRevelado:true, depois:carregar});
-    document.getElementById("naoSou").onclick = e=>{ e.preventDefault(); guardar(null); carregar(); };
     return;
   }
 
@@ -69,6 +68,8 @@ async function carregar(){
       antesDeSortear: async ()=>{
         const atualizado = await Banco.ler();
         if(!atualizado || atualizado.id !== st.id){ toast("O sorteio foi reiniciado. Recarregando..."); return false; }
+        if(meuRegistro()?.id === st.id){ toast("Este celular já fez um sorteio."); return false; }
+        atual.receiver = atualizado.par[i]; // usa sempre o sorteio mais recente
         const ok = await Banco.marcar(i);
         if(!ok){ toast(PESSOAS[i].nome + " já fez o sorteio!"); return false; }
         guardar({id:st.id, g:i});

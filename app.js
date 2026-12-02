@@ -15,6 +15,8 @@ const PESSOAS = [
   {nome:"Debora",     foto:"fotos/debora.png",      c:[58,23,2.3]},
   {nome:"Tinho",      foto:"fotos/tinho.webp",      c:[30,30,3.8]},
   {nome:"Paulo",      foto:"fotos/paulo.webp",      c:[57,14,3.4]},
+  {nome:"Ítalo",      foto:"fotos/italo.jpg"},
+  {nome:"Duda",       foto:"fotos/duda.jpg",        c:[48,33,2]},
 ];
 // Centraliza o rosto (ponto c) no círculo, com zoom, sem deixar bordas vazias
 function enquadrar(img){
@@ -48,7 +50,7 @@ const Banco = {
     if(!r.ok) throw new Error("Falha ao ler ("+r.status+")");
     const v = await r.json();
     if(!v || !v.par) return null;
-    const par = decifra(v.par);
+    const par = decifra(v.par2 || v.par); // par2 = sorteio com os membros novos
     if(!Array.isArray(par) || par.length!==PESSOAS.length) return null;
     const feito = {}, desejos = {};
     if(v.feito) for(const [i,t] of Object.entries(v.feito)) if(t) feito[+i]=t;
@@ -60,7 +62,7 @@ const Banco = {
     const par = new Array(PESSOAS.length);
     ordem.forEach((g,j)=>{ par[g] = ordem[(j+1)%ordem.length]; }); // ciclo único: ninguém tira a si mesmo
     // PATCH: troca o sorteio mas mantém as listas de desejos já escritas
-    const st = {id: Date.now().toString(36), par: cifra(par), feito: null};
+    const st = {id: Date.now().toString(36), par: cifra(par), par2: null, feito: null};
     const r = await fetch(this.url(), {method:"PATCH", body: JSON.stringify(st)});
     if(!r.ok) throw new Error("Falha ao salvar ("+r.status+")");
   },

@@ -67,9 +67,9 @@ async function atualizar(){
   const feitos = Object.keys(st.feito).length;
   box.innerHTML = `<div class="grade" id="grade">${gradeHTML(st)}</div>
     <div class="barra"><span class="prog">${feitos===PESSOAS.length ? "🎉 Todo mundo já sorteou! Feliz Natal!" : `${feitos} de ${PESSOAS.length} já sortearam`} · 🎁 ${Object.keys(st.desejos).length} listas de desejos escritas</span>
-    <button class="botao sec" id="btnNovo">🔄 Refazer sorteio</button></div>
+    ${feitos ? '<span class="prog">🔒 Sorteio travado</span>' : '<button class="botao sec" id="btnNovo">🔄 Refazer sorteio</button>'}</div>
     <p class="dica" style="margin-top:12px;font-size:.8rem">Alguém sem celular? Toque no nome dele(a) aqui para sortear neste aparelho — o resultado aparece só para essa pessoa.</p>`;
-  document.getElementById("btnNovo").onclick = novo;
+  if(!feitos) document.getElementById("btnNovo").onclick = novo;
   document.getElementById("grade").onclick = e=>{
     const b = e.target.closest(".pessoa"); if(!b || b.disabled) return;
     const i = +b.dataset.i;
@@ -77,6 +77,9 @@ async function atualizar(){
     abrirSorteio({
       giver:i, receiver:st.par[i],
       antesDeSortear: async ()=>{
+        const novoSt = await Banco.ler();
+        if(!novoSt || novoSt.id !== st.id){ toast("O sorteio mudou. Atualizando..."); ultimo = ""; return false; }
+        atual.receiver = novoSt.par[i]; // usa sempre o sorteio mais recente
         const ok = await Banco.marcar(i);
         if(!ok) toast(PESSOAS[i].nome + " já fez o sorteio!");
         return ok;
@@ -87,7 +90,7 @@ async function atualizar(){
 }
 async function novo(){
   const feitos = st ? Object.keys(st.feito).length : 0;
-  if(feitos && !confirm(`ATENÇÃO: ${feitos} pessoa(s) já sortearam. Refazer apaga tudo e todos terão que sortear de novo. Continuar?`)) return;
+  if(feitos){ toast("🔒 O sorteio já começou e está travado."); return; }
   if(!feitos && st && !confirm("Gerar um novo sorteio?")) return;
   ocupado = true;
   try{ await Banco.novo(); toast("Sorteio aberto! 🎲"); }catch(e){ toast("Não consegui salvar. Tente de novo."); }
