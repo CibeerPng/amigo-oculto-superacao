@@ -15,8 +15,8 @@ const PESSOAS = [
   {nome:"Debora",     foto:"fotos/debora.png",      c:[58,23,2.3]},
   {nome:"Tinho",      foto:"fotos/tinho.webp",      c:[30,30,3.8]},
   {nome:"Paulo",      foto:"fotos/paulo.webp",      c:[57,14,3.4]},
-  {nome:"Ítalo",      foto:"fotos/italo.jpg"},
-  {nome:"Duda",       foto:"fotos/duda.jpg",        c:[48,33,2]},
+  {nome:"Ítalo",      foto:"fotos/italo.webp",      c:[70,34,2.3]},
+  {nome:"Duda",       foto:"fotos/duda.webp",       c:[49,31,1.6]},
 ];
 // Centraliza o rosto (ponto c) no círculo, com zoom, sem deixar bordas vazias
 function enquadrar(img){
