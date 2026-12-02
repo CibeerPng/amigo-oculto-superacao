@@ -36,6 +36,9 @@ const k = "NataL-Superacao";
 function xor(s){ let o=""; for(let i=0;i<s.length;i++) o+=String.fromCharCode(s.charCodeAt(i)^k.charCodeAt(i%k.length)); return o; }
 const cifra   = arr => btoa(xor(JSON.stringify(arr)));
 const decifra = s => { try{ return JSON.parse(xor(atob(s))); }catch(e){ return null; } };
+// textos (com acentos/emoji) embaralhados para não ficarem legíveis no banco
+const fechaTexto = t => btoa(xor(unescape(encodeURIComponent(t))));
+const abreTexto  = s => { try{ return decodeURIComponent(escape(xor(atob(s)))); }catch(e){ return ""; } };
 
 const Banco = {
   ok(){ return !!DB_URL; },
@@ -47,16 +50,23 @@ const Banco = {
     if(!v || !v.par) return null;
     const par = decifra(v.par);
     if(!Array.isArray(par) || par.length!==PESSOAS.length) return null;
-    const feito = {};
+    const feito = {}, desejos = {};
     if(v.feito) for(const [i,t] of Object.entries(v.feito)) if(t) feito[+i]=t;
-    return {id:v.id, par, feito};
+    if(v.desejos) for(const [i,t] of Object.entries(v.desejos)){ const d = abreTexto(t); if(d) desejos[+i]=d; }
+    return {id:v.id, par, feito, desejos};
   },
   async novo(){
     const ordem = embaralhar(PESSOAS.map((_,i)=>i));
     const par = new Array(PESSOAS.length);
     ordem.forEach((g,j)=>{ par[g] = ordem[(j+1)%ordem.length]; }); // ciclo único: ninguém tira a si mesmo
+    // PATCH: troca o sorteio mas mantém as listas de desejos já escritas
     const st = {id: Date.now().toString(36), par: cifra(par), feito: null};
-    const r = await fetch(this.url(), {method:"PUT", body: JSON.stringify(st)});
+    const r = await fetch(this.url(), {method:"PATCH", body: JSON.stringify(st)});
+    if(!r.ok) throw new Error("Falha ao salvar ("+r.status+")");
+  },
+  async salvarDesejo(i, texto){
+    texto = (texto||"").trim().slice(0, 600);
+    const r = await fetch(this.url("/desejos/"+i), texto ? {method:"PUT", body: JSON.stringify(fechaTexto(texto))} : {method:"DELETE"});
     if(!r.ok) throw new Error("Falha ao salvar ("+r.status+")");
   },
   // Marca que a pessoa i sorteou. Retorna false se ela já tinha sorteado.
@@ -110,6 +120,11 @@ document.body.insertAdjacentHTML("beforeend", `
     <div class="roleta" id="roleta"><span class="presente">🎁</span></div>
     <p class="resultado-txt" id="mTxt"></p>
     <div class="resultado-nome" id="mResultado"></div>
+    <div class="desejo" id="mDesejo" hidden>
+      <h3>🎁 Lista de desejos de <span id="mDesejoNome"></span></h3>
+      <p id="mDesejoTxt"></p>
+    </div>
+    <div id="mMeu" hidden></div>
     <div style="margin-top:14px">
       <button class="botao" id="btnSortear">✨ Sortear!</button>
       <button class="botao" id="btnPronto" hidden>🤫 Pronto, fechar</button>
@@ -126,6 +141,7 @@ function pintarRoleta(p){ $("roleta").innerHTML = iniciais(p.nome) + imgHTML(p);
 // abre o modal. antesDeSortear(): async, retorna true para continuar (ex.: grava no banco)
 function abrirSorteio({giver, receiver, antesDeSortear, depois, jaRevelado}){
   atual = {giver, receiver, antesDeSortear, depois};
+  $("mDesejo").hidden = true; $("mMeu").hidden = true;
   $("mNome").textContent = PESSOAS[giver].nome;
   $("roleta").innerHTML = '<span class="presente">🎁</span>'; $("roleta").classList.remove("revelado");
   $("mTxt").textContent = jaRevelado ? "Quer ver de novo quem você tirou?" : "Pronto para descobrir quem você tirou?";
@@ -163,6 +179,37 @@ function revelar(){
   $("mResultado").textContent = p.nome + "! 🎉"; $("mResultado").style.opacity = 1;
   festa(); jingle();
   girando = false; $("btnPronto").hidden = false;
+  mostrarDesejos();
+}
+async function mostrarDesejos(){
+  const {giver, receiver} = atual;
+  let st = null; try{ st = await Banco.ler(); }catch(e){}
+  if(!st || atual.giver !== giver) return;
+  $("mDesejoNome").textContent = PESSOAS[receiver].nome;
+  const d = st.desejos[receiver];
+  $("mDesejoTxt").textContent = d || `${PESSOAS[receiver].nome} ainda não escreveu a lista. Volte neste link mais tarde para ver! 😉`;
+  $("mDesejoTxt").classList.toggle("vazio", !d);
+  $("mDesejo").hidden = false;
+  montarEditor($("mMeu"), giver, st.desejos[giver] || "");
+  $("mMeu").hidden = false;
+}
+// Editor da própria lista de desejos (só quem tirou a pessoa consegue ver o texto)
+function montarEditor(box, i, texto){
+  box.className = "desejo meu";
+  box.innerHTML = `<h3>✍️ A sua lista de desejos</h3>
+    <p class="mini-dica">Escreva o que você gostaria de ganhar. Só quem tirou você vai ver. 🤫</p>
+    <textarea maxlength="600" rows="4" placeholder="Ex.: perfume, livro, chocolate... Roupa tamanho M, calçado 37"></textarea>
+    <div class="linha-salvar"><span class="cont"></span><button class="mini salvar">💾 Salvar minha lista</button></div>`;
+  const ta = box.querySelector("textarea"), cont = box.querySelector(".cont"), bt = box.querySelector(".salvar");
+  ta.value = texto;
+  const conta = ()=>{ cont.textContent = ta.value.length + "/600"; };
+  ta.oninput = conta; conta();
+  bt.onclick = async ()=>{
+    bt.disabled = true; bt.textContent = "Salvando...";
+    try{ await Banco.salvarDesejo(i, ta.value); toast(ta.value.trim() ? "Lista salva! 🎁" : "Lista apagada."); }
+    catch(e){ toast("Não consegui salvar. Tente de novo."); }
+    bt.disabled = false; bt.textContent = "💾 Salvar minha lista";
+  };
 }
 function festa(){
   if(typeof confetti!=="function") return;

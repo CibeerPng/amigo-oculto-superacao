@@ -47,16 +47,18 @@ async function carregar(){
     const p = PESSOAS[eu.g];
     box.innerHTML = `<h2>Você já sorteou! 🎅</h2>
       <div class="centro">${avatarHTML(p)}<p class="dica" style="margin-top:10px">Olá, <b>${p.nome}</b>! Seu sorteio já foi feito neste celular.</p>
-      <button class="botao" id="btnVer">👀 Ver de novo quem eu tirei</button>
-      <p class="dica" style="margin-top:16px;font-size:.8rem">Não é você? <a href="#" id="naoSou" style="color:var(--ouro)">Toque aqui</a></p></div>`;
-    document.getElementById("btnVer").onclick = ()=>abrirSorteio({giver:eu.g, receiver:st.par[eu.g], jaRevelado:true});
+      <button class="botao" id="btnVer">👀 Ver quem eu tirei e a lista de desejos</button></div>
+      <div id="meuEditor"></div>
+      <p class="dica centro" style="margin-top:16px;font-size:.8rem">Não é você? <a href="#" id="naoSou" style="color:var(--ouro)">Toque aqui</a></p>`;
+    montarEditor(document.getElementById("meuEditor"), eu.g, st.desejos[eu.g] || "");
+    document.getElementById("btnVer").onclick = ()=>abrirSorteio({giver:eu.g, receiver:st.par[eu.g], jaRevelado:true, depois:carregar});
     document.getElementById("naoSou").onclick = e=>{ e.preventDefault(); guardar(null); carregar(); };
     return;
   }
 
   const faltam = PESSOAS.length - Object.keys(st.feito).length;
   box.innerHTML = `<h2>Quem é você?</h2>
-    <p class="dica">Toque no <b>seu</b> nome e depois em <b>Sortear</b>. O resultado é secreto, só você vai ver! 🤫<br>
+    <p class="dica">Toque no <b>seu</b> nome e depois em <b>Sortear</b>. O resultado é secreto, só você vai ver! 🤫<br>Depois você também escreve a sua <b>lista de desejos</b> 🎁<br>
     <span style="font-size:.85rem">${faltam} de ${PESSOAS.length} ainda não sortearam</span></p>
     <div class="grade" id="grade">${gradeHTML(st)}</div>`;
   document.getElementById("grade").onclick = e=>{

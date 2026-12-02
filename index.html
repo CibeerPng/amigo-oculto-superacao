@@ -56,7 +56,7 @@ async function atualizar(){
   const box = document.getElementById("conteudo");
   if(!Banco.ok()){ box.innerHTML = '<div class="banner">⚙️ Falta configurar o banco de dados (Firebase) no arquivo app.js.</div>'; return; }
   try{ st = await Banco.ler(); }catch(e){ ultimo = ""; box.innerHTML = '<div class="banner">📶 Sem conexão com o banco. Tentando de novo...</div>'; return; }
-  const chave = st ? st.id + JSON.stringify(Object.keys(st.feito)) : "vazio";
+  const chave = st ? st.id + JSON.stringify(Object.keys(st.feito)) + JSON.stringify(Object.keys(st.desejos)) : "vazio";
   if(chave === ultimo) return;
   ultimo = chave;
   if(!st){
@@ -66,7 +66,7 @@ async function atualizar(){
   }
   const feitos = Object.keys(st.feito).length;
   box.innerHTML = `<div class="grade" id="grade">${gradeHTML(st)}</div>
-    <div class="barra"><span class="prog">${feitos===PESSOAS.length ? "🎉 Todo mundo já sorteou! Feliz Natal!" : `${feitos} de ${PESSOAS.length} já sortearam`}</span>
+    <div class="barra"><span class="prog">${feitos===PESSOAS.length ? "🎉 Todo mundo já sorteou! Feliz Natal!" : `${feitos} de ${PESSOAS.length} já sortearam`} · 🎁 ${Object.keys(st.desejos).length} listas de desejos escritas</span>
     <button class="botao sec" id="btnNovo">🔄 Refazer sorteio</button></div>
     <p class="dica" style="margin-top:12px;font-size:.8rem">Alguém sem celular? Toque no nome dele(a) aqui para sortear neste aparelho — o resultado aparece só para essa pessoa.</p>`;
   document.getElementById("btnNovo").onclick = novo;
