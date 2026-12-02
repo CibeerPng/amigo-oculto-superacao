@@ -4,109 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Amigo Oculto Superação</title>
-<meta name="description" content="Sorteio do Amigo Oculto de Natal da Superação Contabilidade">
+<meta name="description" content="Painel do Amigo Oculto de Natal da Superação Contabilidade">
 <meta name="theme-color" content="#5B120C">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-<style>
-  :root{
-    --vinho:#5B120C; --vinho-esc:#3a0b07; --vinho-claro:#7d1d14;
-    --ouro:#D1A488; --ouro-esc:#A8826A; --creme:#F7EEE6; --branco:#fff;
-    --verde:#1f6b4a;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{min-height:100%}
-  body{
-    font-family:Poppins,system-ui,sans-serif;color:var(--creme);
-    background:radial-gradient(ellipse at top,var(--vinho-claro) 0%,var(--vinho) 45%,var(--vinho-esc) 100%) fixed;
-    background-color:var(--vinho);
-    overflow-x:hidden;
-  }
-  #neve{position:fixed;inset:0;pointer-events:none;z-index:0}
-  .wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:16px 16px 48px}
-
-  /* luzes */
-  .luzes{display:flex;justify-content:space-around;padding:6px 0 0;position:relative}
-  .luzes::before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:#2a2a2a;border-radius:2px}
-  .luzes span{width:12px;height:18px;border-radius:50% 50% 45% 45%;margin-top:4px;animation:pisca 1.6s infinite}
-  .luzes span:nth-child(4n+1){background:#ffd36b;color:#ffd36b}
-  .luzes span:nth-child(4n+2){background:#ff5a4e;color:#ff5a4e;animation-delay:.4s}
-  .luzes span:nth-child(4n+3){background:#53e08f;color:#53e08f;animation-delay:.8s}
-  .luzes span:nth-child(4n+4){background:#fff;color:#fff;animation-delay:1.2s}
-  @keyframes pisca{0%,100%{opacity:1;box-shadow:0 0 12px 3px currentColor}50%{opacity:.35;box-shadow:none}}
-
-  header{text-align:center;padding:18px 0 8px}
-  .marca{letter-spacing:.35em;text-transform:uppercase;font-size:.75rem;color:var(--ouro);font-weight:600}
-  h1{font-family:"Mountains of Christmas",cursive;font-size:clamp(2.6rem,9vw,4.6rem);line-height:1;color:var(--branco);
-     text-shadow:0 3px 0 var(--vinho-esc),0 0 24px rgba(209,164,136,.55);margin:6px 0}
-  h1 .ouro{color:var(--ouro)}
-  .sub{color:#f0dccd;font-size:.95rem}
-
-  .abas{display:flex;gap:8px;justify-content:center;margin:20px 0 8px;flex-wrap:wrap}
-  .aba{background:transparent;color:var(--ouro);border:2px solid var(--ouro-esc);padding:10px 18px;border-radius:999px;font:600 .95rem Poppins,sans-serif;cursor:pointer}
-  .aba.ativa{background:var(--ouro);color:var(--vinho-esc);border-color:var(--ouro)}
-
-  .painel{background:rgba(58,11,7,.55);border:1px solid rgba(209,164,136,.35);border-radius:22px;padding:20px;margin-top:16px;backdrop-filter:blur(4px)}
-  .painel h2{font-family:"Mountains of Christmas",cursive;font-size:2rem;color:var(--ouro);text-align:center;margin-bottom:4px}
-  .dica{text-align:center;color:#e9cfbf;font-size:.9rem;margin-bottom:16px}
-
-  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
-  .pessoa{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:2px solid rgba(209,164,136,.4);border-radius:18px;
-          padding:14px 8px;text-align:center;cursor:pointer;transition:transform .15s,border-color .15s;color:inherit;font:inherit;position:relative}
-  .pessoa:hover:not(:disabled){transform:translateY(-3px);border-color:var(--ouro)}
-  .pessoa:disabled{cursor:default;opacity:.5;filter:grayscale(.7)}
-  .pessoa .nome{font-weight:600;margin-top:8px}
-  .pessoa .ok{position:absolute;top:8px;right:8px;background:var(--verde);color:#fff;border-radius:999px;font-size:.7rem;padding:2px 8px}
-
-  .avatar{width:84px;height:84px;border-radius:50%;margin:0 auto;border:3px solid var(--ouro);overflow:hidden;position:relative;
-          background:linear-gradient(135deg,var(--ouro),var(--ouro-esc));display:flex;align-items:center;justify-content:center;
-          font-weight:800;color:var(--vinho-esc);font-size:1.8rem}
-  .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-
-  .botao{display:inline-block;background:linear-gradient(180deg,#e6bfa5,var(--ouro-esc));color:var(--vinho-esc);border:none;border-radius:999px;
-         padding:14px 28px;font:800 1.05rem Poppins,sans-serif;cursor:pointer;box-shadow:0 6px 0 #6e523f,0 10px 24px rgba(0,0,0,.35);transition:transform .1s}
-  .botao:active{transform:translateY(4px);box-shadow:0 2px 0 #6e523f}
-  .botao.sec{background:transparent;color:var(--ouro);border:2px solid var(--ouro-esc);box-shadow:none;padding:10px 20px;font-weight:600;font-size:.9rem}
-  .centro{text-align:center}
-  .barra{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
-  .prog{color:#e9cfbf;font-size:.9rem}
-
-  /* modal sorteio */
-  .modal{position:fixed;inset:0;z-index:50;background:rgba(20,4,2,.88);display:none;align-items:center;justify-content:center;padding:16px}
-  .modal.aberto{display:flex}
-  .cartao{width:100%;max-width:440px;text-align:center;background:radial-gradient(circle at top,var(--vinho-claro),var(--vinho-esc));
-          border:2px solid var(--ouro);border-radius:28px;padding:28px 20px;box-shadow:0 0 60px rgba(209,164,136,.35);position:relative}
-  .cartao .ola{font-size:1.1rem;color:#f0dccd}
-  .cartao .ola b{color:var(--ouro)}
-  .roleta{width:220px;height:220px;margin:18px auto;border-radius:50%;border:6px solid var(--ouro);overflow:hidden;position:relative;
-          background:linear-gradient(135deg,var(--ouro),var(--ouro-esc));display:flex;align-items:center;justify-content:center;
-          font-size:5rem;color:var(--vinho-esc);font-weight:800;box-shadow:0 0 0 6px rgba(209,164,136,.2),0 0 40px rgba(255,211,107,.4)}
-  .roleta img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .roleta.revelado{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
-  @keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
-  .presente{font-size:5.5rem;animation:balanca 1.2s ease-in-out infinite}
-  @keyframes balanca{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
-  .resultado-nome{font-family:"Mountains of Christmas",cursive;font-size:3rem;color:var(--branco);min-height:3.4rem;text-shadow:0 0 18px rgba(255,211,107,.6)}
-  .resultado-txt{color:var(--ouro);font-weight:600;min-height:1.5rem}
-  .fechar{position:absolute;top:10px;right:14px;background:none;border:none;color:var(--ouro);font-size:1.6rem;cursor:pointer}
-
-  /* links */
-  .linha-link{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed rgba(209,164,136,.3);flex-wrap:wrap}
-  .linha-link .avatar{width:44px;height:44px;font-size:1rem;border-width:2px;margin:0}
-  .linha-link .n{flex:1;font-weight:600;min-width:90px}
-  .mini{background:var(--ouro);color:var(--vinho-esc);border:none;border-radius:999px;padding:8px 14px;font:600 .85rem Poppins,sans-serif;cursor:pointer;text-decoration:none}
-  .mini.zap{background:#25D366;color:#073b1c}
-  .aviso{background:rgba(255,211,107,.12);border:1px solid rgba(255,211,107,.4);border-radius:14px;padding:12px;font-size:.88rem;color:#f5e2d3;margin-bottom:14px}
-
-  footer{text-align:center;margin-top:28px;color:#d9b9a6;font-size:.8rem}
-  .som{position:fixed;bottom:14px;right:14px;z-index:60;background:var(--ouro);color:var(--vinho-esc);border:none;width:46px;height:46px;border-radius:50%;font-size:1.3rem;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ouro);color:var(--vinho-esc);padding:10px 18px;border-radius:999px;font-weight:600;z-index:70;opacity:0;transition:opacity .3s;pointer-events:none}
-  .toast.on{opacity:1}
-  [hidden]{display:none!important}
-</style>
 </head>
 <body>
 <canvas id="neve"></canvas>
@@ -115,267 +20,81 @@
   <header>
     <div class="marca">Superação Contabilidade</div>
     <h1>Amigo <span class="ouro">Oculto</span> 🎄</h1>
-    <p class="sub">Natal 2026 · Que vença o melhor presente!</p>
+    <p class="sub">Natal 2026 · Painel do sorteio</p>
   </header>
 
-  <!-- Tela de link individual -->
-  <section id="telaLink" class="painel centro" hidden>
-    <h2>Seu sorteio chegou! 🎅</h2>
-    <p class="dica" id="linkOla"></p>
-    <button class="botao" id="btnRevelarLink">🎁 Descobrir meu amigo oculto</button>
+  <section class="painel">
+    <h2>Link para a equipe 📲</h2>
+    <p class="dica">Envie este link para todo mundo. Cada pessoa escolhe o próprio nome e sorteia — o resultado aparece só para ela.</p>
+    <div class="linkbox"><code id="linkEquipe"></code></div>
+    <div class="linkbox">
+      <button class="mini" id="btnCopiar">📋 Copiar link</button>
+      <a class="mini zap" id="btnZap" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+    </div>
   </section>
 
-  <!-- Telas normais -->
-  <div id="telaPrincipal">
-    <nav class="abas">
-      <button class="aba ativa" data-aba="vivo">🎉 Sorteio ao vivo</button>
-      <button class="aba" data-aba="links">📲 Links secretos (WhatsApp)</button>
-    </nav>
-
-    <section class="painel" id="abaVivo">
-      <h2>Quem vai sortear agora?</h2>
-      <p class="dica">Toque no seu nome, clique em <b>Sortear</b> e veja quem você tirou. Depois é só passar a vez!</p>
-      <div class="grade" id="grade"></div>
-      <div class="barra">
-        <span class="prog" id="prog"></span>
-        <button class="botao sec" id="btnNovo">🔄 Novo sorteio</button>
-      </div>
-    </section>
-
-    <section class="painel" id="abaLinks" hidden>
-      <h2>Links secretos</h2>
-      <div class="aviso">Cada pessoa recebe um link só dela, com a revelação, foto e confetes. Ninguém (nem quem envia) vê o resultado. Os links usam o <b>mesmo sorteio</b> da aba "Sorteio ao vivo" deste aparelho — se clicar em "Novo sorteio", gere e envie os links de novo.</div>
-      <div id="listaLinks"></div>
-    </section>
-  </div>
+  <section class="painel">
+    <h2>Quem já sorteou?</h2>
+    <p class="dica"><span class="vivo"></span>Atualiza sozinho. Aqui ninguém vê quem tirou quem — nem o organizador. 🤫</p>
+    <div id="conteudo"><p class="estado">Carregando... ❄️</p></div>
+  </section>
 
   <footer>Feito com ❤️ para a equipe Superação Contabilidade</footer>
 </div>
-
-<div class="modal" id="modal" role="dialog" aria-modal="true">
-  <div class="cartao">
-    <button class="fechar" id="btnFechar" aria-label="Fechar">✕</button>
-    <p class="ola">Olá, <b id="mNome"></b>! 🎄</p>
-    <div class="roleta" id="roleta"><span class="presente">🎁</span></div>
-    <p class="resultado-txt" id="mTxt">Pronto para descobrir quem você tirou?</p>
-    <div class="resultado-nome" id="mResultado"></div>
-    <div style="margin-top:14px">
-      <button class="botao" id="btnSortear">✨ Sortear!</button>
-      <button class="botao" id="btnPassar" hidden>🤫 Esconder e passar a vez</button>
-    </div>
-  </div>
-</div>
-
-<button class="som" id="btnSom" title="Som">🔔</button>
-<div class="toast" id="toast"></div>
-
+<script src="app.js"></script>
 <script>
-// ====== PARTICIPANTES ======
-// Para colocar as fotos: salve na pasta "fotos" com o nome indicado (ex.: fotos/maykon.jpg)
-const PESSOAS = [
-  {nome:"Maykon",     foto:"fotos/maykon.jpg"},
-  {nome:"Arthur",     foto:"fotos/arthur.jpg"},
-  {nome:"Elizangela", foto:"fotos/elizangela.jpg"},
-  {nome:"Flaviane",   foto:"fotos/flaviane.jpg"},
-  {nome:"Taynara",    foto:"fotos/taynara.jpg"},
-  {nome:"Thainá",     foto:"fotos/thaina.jpg"},
-  {nome:"Thais",      foto:"fotos/thais.jpg"},
-  {nome:"Debora",     foto:"fotos/debora.jpg"},
-  {nome:"Tinho",      foto:"fotos/tinho.jpg"},
-  {nome:"Paulo",      foto:"fotos/paulo.jpg"},
-];
-const CHAVE = "amigo-oculto-superacao-2026";
-
-// ====== ESTADO ======
-let mem = null;
-function ler(){ try{ const s = localStorage.getItem(CHAVE); if(s) return JSON.parse(s);}catch(e){} return mem; }
-function salvar(st){ mem = st; try{ localStorage.setItem(CHAVE, JSON.stringify(st)); }catch(e){} }
-function embaralhar(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1); [a[i],a[j]]=[a[j],a[i]];} return a; }
-function novoSorteio(){
-  // Ciclo único: ninguém tira a si mesmo e ninguém fica "sobrando" no fim.
-  const ordem = embaralhar(PESSOAS.map((_,i)=>i));
-  const par = new Array(PESSOAS.length);
-  ordem.forEach((g,k)=>{ par[g] = ordem[(k+1)%ordem.length]; });
-  const st = {par, feito:[], id:Date.now().toString(36)};
-  salvar(st); return st;
-}
-function estado(){ const st = ler(); return (st && st.par && st.par.length===PESSOAS.length) ? st : novoSorteio(); }
-
-// ====== AVATAR ======
-function iniciais(n){ return n.normalize("NFD").replace(/[̀-ͯ]/g,"").slice(0,1).toUpperCase(); }
-function avatarHTML(p, cls="avatar"){
-  return `<div class="${cls}">${iniciais(p.nome)}<img src="${p.foto}" alt="" onerror="this.remove()"></div>`;
-}
-function pintarRoleta(p){
-  const r = document.getElementById("roleta");
-  r.innerHTML = iniciais(p.nome) + `<img src="${p.foto}" alt="" onerror="this.remove()">`;
-}
-// pré-carrega fotos
-PESSOAS.forEach(p=>{ const i=new Image(); i.src=p.foto; });
-
-// ====== TELA AO VIVO ======
-const grade = document.getElementById("grade");
-function renderGrade(){
-  const st = estado();
-  grade.innerHTML = PESSOAS.map((p,i)=>{
-    const ok = st.feito.includes(i);
-    return `<button class="pessoa" data-i="${i}" ${ok?"disabled":""}>${ok?'<span class="ok">✓ já foi</span>':""}${avatarHTML(p)}<div class="nome">${p.nome}</div></button>`;
-  }).join("");
-  document.getElementById("prog").textContent = `${st.feito.length} de ${PESSOAS.length} já sortearam`;
-  if(st.feito.length===PESSOAS.length) document.getElementById("prog").textContent = "🎉 Todo mundo já sorteou! Feliz Natal!";
-}
-grade.addEventListener("click", e=>{
-  const b = e.target.closest(".pessoa"); if(!b || b.disabled) return;
-  abrirModal(+b.dataset.i, "vivo");
-});
-document.getElementById("btnNovo").onclick = ()=>{
-  if(confirm("Fazer um NOVO sorteio? O sorteio atual (e os links já enviados) deixarão de valer.")){ novoSorteio(); renderGrade(); renderLinks(); toast("Novo sorteio feito! 🎲"); }
+const linkEquipe = location.href.split("#")[0].split("?")[0].replace(/index\.html$/,"").replace(/\/?$/,"/") + "sortear/" + (new URLSearchParams(location.search).get("db") ? "?db="+encodeURIComponent(DB_URL) : "");
+document.getElementById("linkEquipe").textContent = linkEquipe;
+document.getElementById("btnZap").href = "https://wa.me/?text=" + encodeURIComponent(`🎄 Chegou a hora do Amigo Oculto da Superação Contabilidade! 🎁\nEntre no link, toque no SEU nome e faça seu sorteio (é segredo, hein!):\n${linkEquipe}`);
+document.getElementById("btnCopiar").onclick = async ()=>{
+  try{ await navigator.clipboard.writeText(linkEquipe); toast("Link copiado! ✅"); }catch(e){ prompt("Copie o link:", linkEquipe); }
 };
 
-// ====== MODAL / ANIMAÇÃO ======
-let atual = null, modo = "vivo", girando = false;
-const modal = document.getElementById("modal");
-function abrirModal(giver, m, receiver){
-  atual = {giver, receiver: receiver ?? estado().par[giver]}; modo = m;
-  document.getElementById("mNome").textContent = PESSOAS[giver].nome;
-  document.getElementById("roleta").innerHTML = '<span class="presente">🎁</span>';
-  document.getElementById("roleta").classList.remove("revelado");
-  document.getElementById("mTxt").textContent = "Pronto para descobrir quem você tirou?";
-  document.getElementById("mResultado").textContent = "";
-  document.getElementById("btnSortear").hidden = false;
-  document.getElementById("btnPassar").hidden = true;
-  document.getElementById("btnFechar").hidden = false;
-  modal.classList.add("aberto");
-}
-function fecharModal(){ if(girando) return; modal.classList.remove("aberto"); }
-document.getElementById("btnFechar").onclick = fecharModal;
-
-document.getElementById("btnSortear").onclick = ()=>{
-  if(girando) return; girando = true;
-  document.getElementById("btnSortear").hidden = true;
-  document.getElementById("btnFechar").hidden = true;
-  document.getElementById("mTxt").textContent = "Sorteando... 🥁";
-  const outros = PESSOAS.map((_,i)=>i).filter(i=>i!==atual.giver);
-  let passo = 0, atraso = 60; const total = 26; let ult = -1;
-  tocarTick();
-  (function gira(){
-    let k; do{ k = outros[Math.floor(Math.random()*outros.length)]; }while(k===ult && outros.length>1); ult = k;
-    pintarRoleta(PESSOAS[k]); tocarTick();
-    const nm = document.getElementById("mResultado"); nm.textContent = PESSOAS[k].nome; nm.style.opacity = .45;
-    passo++; atraso *= 1.09;
-    if(passo < total) setTimeout(gira, atraso);
-    else setTimeout(revelar, 350);
-  })();
-};
-function revelar(){
-  const p = PESSOAS[atual.receiver];
-  pintarRoleta(p);
-  const r = document.getElementById("roleta"); r.classList.remove("revelado"); void r.offsetWidth; r.classList.add("revelado");
-  document.getElementById("mTxt").textContent = "Você tirou...";
-  document.getElementById("mResultado").textContent = p.nome + "! 🎉";
-  document.getElementById("mResultado").style.opacity = 1;
-  festa(); tocarJingle();
-  girando = false;
-  if(modo==="vivo"){
-    const st = estado(); if(!st.feito.includes(atual.giver)){ st.feito.push(atual.giver); salvar(st); }
-    document.getElementById("btnPassar").hidden = false;
-  } else {
-    document.getElementById("btnFechar").hidden = false;
+let st = null, ocupado = false, ultimo = "";
+async function atualizar(){
+  if(ocupado || document.getElementById("modal").classList.contains("aberto")) return;
+  const box = document.getElementById("conteudo");
+  if(!Banco.ok()){ box.innerHTML = '<div class="banner">⚙️ Falta configurar o banco de dados (Firebase) no arquivo app.js.</div>'; return; }
+  try{ st = await Banco.ler(); }catch(e){ ultimo = ""; box.innerHTML = '<div class="banner">📶 Sem conexão com o banco. Tentando de novo...</div>'; return; }
+  const chave = st ? st.id + JSON.stringify(Object.keys(st.feito)) : "vazio";
+  if(chave === ultimo) return;
+  ultimo = chave;
+  if(!st){
+    box.innerHTML = `<p class="estado">O sorteio ainda não foi aberto.</p><div class="centro"><button class="botao" id="btnAbrir">🎲 Abrir o sorteio</button></div>`;
+    document.getElementById("btnAbrir").onclick = novo;
+    return;
   }
+  const feitos = Object.keys(st.feito).length;
+  box.innerHTML = `<div class="grade" id="grade">${gradeHTML(st)}</div>
+    <div class="barra"><span class="prog">${feitos===PESSOAS.length ? "🎉 Todo mundo já sorteou! Feliz Natal!" : `${feitos} de ${PESSOAS.length} já sortearam`}</span>
+    <button class="botao sec" id="btnNovo">🔄 Refazer sorteio</button></div>
+    <p class="dica" style="margin-top:12px;font-size:.8rem">Alguém sem celular? Toque no nome dele(a) aqui para sortear neste aparelho — o resultado aparece só para essa pessoa.</p>`;
+  document.getElementById("btnNovo").onclick = novo;
+  document.getElementById("grade").onclick = e=>{
+    const b = e.target.closest(".pessoa"); if(!b || b.disabled) return;
+    const i = +b.dataset.i;
+    if(!confirm(`${PESSOAS[i].nome} está aqui para sortear? Só ${PESSOAS[i].nome} deve olhar a tela.`)) return;
+    abrirSorteio({
+      giver:i, receiver:st.par[i],
+      antesDeSortear: async ()=>{
+        const ok = await Banco.marcar(i);
+        if(!ok) toast(PESSOAS[i].nome + " já fez o sorteio!");
+        return ok;
+      },
+      depois: atualizar
+    });
+  };
 }
-document.getElementById("btnPassar").onclick = ()=>{ modal.classList.remove("aberto"); renderGrade(); };
-
-function festa(){
-  if(typeof confetti!=="function") return;
-  const cores = ["#5B120C","#D1A488","#A8826A","#ffffff","#ffd36b","#1f6b4a","#ff5a4e"];
-  confetti({particleCount:160, spread:90, origin:{y:.6}, colors:cores, zIndex:100});
-  const fim = Date.now()+2600;
-  (function frame(){
-    confetti({particleCount:5, angle:60, spread:60, origin:{x:0,y:.7}, colors:cores, zIndex:100});
-    confetti({particleCount:5, angle:120, spread:60, origin:{x:1,y:.7}, colors:cores, zIndex:100});
-    if(Date.now()<fim) requestAnimationFrame(frame);
-  })();
-  setTimeout(()=>confetti({particleCount:80, spread:360, startVelocity:30, origin:{y:.35}, shapes:["star"], colors:["#ffd36b","#D1A488","#fff"], zIndex:100}), 700);
+async function novo(){
+  const feitos = st ? Object.keys(st.feito).length : 0;
+  if(feitos && !confirm(`ATENÇÃO: ${feitos} pessoa(s) já sortearam. Refazer apaga tudo e todos terão que sortear de novo. Continuar?`)) return;
+  if(!feitos && st && !confirm("Gerar um novo sorteio?")) return;
+  ocupado = true;
+  try{ await Banco.novo(); toast("Sorteio aberto! 🎲"); }catch(e){ toast("Não consegui salvar. Tente de novo."); }
+  ocupado = false; atualizar();
 }
-
-// ====== SOM ======
-let somLigado = true, ctx = null;
-function ac(){ if(!ctx){ try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return ctx; }
-function nota(freq, t, dur, vol=.18, tipo="triangle"){
-  const c = ac(); if(!c) return;
-  const o = c.createOscillator(), g = c.createGain();
-  o.type = tipo; o.frequency.value = freq;
-  g.gain.setValueAtTime(0, c.currentTime+t);
-  g.gain.linearRampToValueAtTime(vol, c.currentTime+t+.01);
-  g.gain.exponentialRampToValueAtTime(.001, c.currentTime+t+dur);
-  o.connect(g).connect(c.destination); o.start(c.currentTime+t); o.stop(c.currentTime+t+dur+.05);
-}
-function tocarTick(){ if(somLigado) nota(1200+Math.random()*400, 0, .06, .08, "square"); }
-function tocarJingle(){
-  if(!somLigado) return;
-  // Jingle Bells (domínio público)
-  const E=659,G=784,C=523,D=587,F=698; const b=.18;
-  const seq=[[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4]];
-  let t=0; seq.forEach(([f,d])=>{ nota(f,t,b*d*.95); nota(f*2,t,b*d*.6,.04,"sine"); t+=b*d; });
-}
-document.getElementById("btnSom").onclick = e=>{ somLigado=!somLigado; e.currentTarget.textContent = somLigado?"🔔":"🔕"; if(somLigado){ ac(); tocarTick(); } };
-
-// ====== LINKS SECRETOS ======
-function b64url(s){ return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
-function deb64url(s){ s=s.replace(/-/g,"+").replace(/_/g,"/"); while(s.length%4) s+="="; return atob(s); }
-function xor(str){ const k="NataL-Superacao"; let o=""; for(let i=0;i<str.length;i++) o+=String.fromCharCode(str.charCodeAt(i)^k.charCodeAt(i%k.length)); return o; }
-function token(g,r,id){ return b64url(xor(JSON.stringify({g,r,id,z:Math.random().toString(36).slice(2,6)}))); }
-function lerToken(t){ try{ const o = JSON.parse(xor(deb64url(t))); if(PESSOAS[o.g] && PESSOAS[o.r]) return o; }catch(e){} return null; }
-function baseURL(){ return location.href.split("#")[0].split("?")[0]; }
-function renderLinks(){
-  const st = estado();
-  document.getElementById("listaLinks").innerHTML = PESSOAS.map((p,i)=>{
-    const url = baseURL()+"?c="+token(i, st.par[i], st.id);
-    const msg = encodeURIComponent(`🎄 Oi ${p.nome}! Chegou a hora do Amigo Oculto da Superação Contabilidade! 🎁\nAbra seu link secreto (é só seu, não compartilhe!):\n${url}`);
-    return `<div class="linha-link">${avatarHTML(p)}<span class="n">${p.nome}</span>
-      <button class="mini" data-url="${url}">📋 Copiar link</button>
-      <a class="mini zap" target="_blank" rel="noopener" href="https://wa.me/?text=${msg}">WhatsApp</a></div>`;
-  }).join("");
-}
-document.getElementById("listaLinks").addEventListener("click", async e=>{
-  const b = e.target.closest("button[data-url]"); if(!b) return;
-  try{ await navigator.clipboard.writeText(b.dataset.url); toast("Link copiado! ✅"); }
-  catch(err){ prompt("Copie o link:", b.dataset.url); }
-});
-
-// ====== ABAS ======
-document.querySelectorAll(".aba").forEach(a=>a.onclick=()=>{
-  document.querySelectorAll(".aba").forEach(x=>x.classList.toggle("ativa", x===a));
-  document.getElementById("abaVivo").hidden = a.dataset.aba!=="vivo";
-  document.getElementById("abaLinks").hidden = a.dataset.aba!=="links";
-});
-
-function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),1800); }
-
-// ====== NEVE ======
-(function(){
-  const c = document.getElementById("neve"), x = c.getContext("2d"); let W,H,flocos=[];
-  function tam(){ W=c.width=innerWidth; H=c.height=innerHeight; const n=Math.min(140, Math.floor(W*H/9000));
-    flocos = Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+.8,v:Math.random()*.8+.3,d:Math.random()*Math.PI*2})); }
-  addEventListener("resize", tam); tam();
-  (function loop(){ x.clearRect(0,0,W,H); x.fillStyle="rgba(255,255,255,.85)";
-    for(const f of flocos){ f.y+=f.v; f.d+=.01; f.x+=Math.sin(f.d)*.4; if(f.y>H){f.y=-5;f.x=Math.random()*W;}
-      x.beginPath(); x.arc(f.x,f.y,f.r,0,Math.PI*2); x.fill(); }
-    requestAnimationFrame(loop); })();
-})();
-document.querySelector(".luzes").innerHTML = "<span></span>".repeat(Math.max(10, Math.floor(Math.min(innerWidth,960)/40)));
-
-// ====== INÍCIO ======
-const cParam = new URLSearchParams(location.search).get("c");
-const tk = cParam && lerToken(cParam);
-if(tk){
-  document.getElementById("telaPrincipal").hidden = true;
-  document.getElementById("telaLink").hidden = false;
-  document.getElementById("linkOla").innerHTML = `Olá, <b>${PESSOAS[tk.g].nome}</b>! Este link é só seu. 🤫`;
-  document.getElementById("btnRevelarLink").onclick = ()=>abrirModal(tk.g, "link", tk.r);
-} else {
-  renderGrade(); renderLinks();
-}
+atualizar();
+setInterval(atualizar, 5000);
 </script>
 </body>
 </html>

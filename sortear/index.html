@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sorteio Amigo Oculto</title>
+<meta name="description" content="Faça seu sorteio do Amigo Oculto da Superação Contabilidade">
+<meta name="theme-color" content="#5B120C">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../estilo.css">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+<canvas id="neve"></canvas>
+<div class="wrap">
+  <div class="luzes" aria-hidden="true"></div>
+  <header>
+    <div class="marca">Superação Contabilidade</div>
+    <h1>Amigo <span class="ouro">Oculto</span> 🎄</h1>
+    <p class="sub">Natal 2026 · Faça o seu sorteio!</p>
+  </header>
+
+  <section class="painel">
+    <div id="conteudo"><p class="estado">Carregando... ❄️</p></div>
+  </section>
+  <footer>Feito com ❤️ para a equipe Superação Contabilidade</footer>
+</div>
+<script>window.BASE = "../";</script>
+<script src="../app.js"></script>
+<script>
+const LOCAL = "amigo-oculto-eu";
+function meuRegistro(){ try{ return JSON.parse(localStorage.getItem(LOCAL)); }catch(e){ return null; } }
+function guardar(v){ try{ localStorage.setItem(LOCAL, JSON.stringify(v)); }catch(e){} }
+
+let st = null;
+async function carregar(){
+  const box = document.getElementById("conteudo");
+  if(!Banco.ok()){ box.innerHTML = '<p class="estado">⚙️ O sorteio ainda está sendo configurado. Tente mais tarde!</p>'; return; }
+  try{ st = await Banco.ler(); }catch(e){ box.innerHTML = '<p class="estado">📶 Sem conexão. <button class="botao sec" onclick="carregar()">Tentar de novo</button></p>'; return; }
+  if(!st){ box.innerHTML = '<p class="estado">⏳ O organizador ainda não abriu o sorteio. Volte daqui a pouco!</p>'; return; }
+
+  const eu = meuRegistro();
+  if(eu && eu.id === st.id && st.feito[eu.g]){
+    const p = PESSOAS[eu.g];
+    box.innerHTML = `<h2>Você já sorteou! 🎅</h2>
+      <div class="centro">${avatarHTML(p)}<p class="dica" style="margin-top:10px">Olá, <b>${p.nome}</b>! Seu sorteio já foi feito neste celular.</p>
+      <button class="botao" id="btnVer">👀 Ver de novo quem eu tirei</button>
+      <p class="dica" style="margin-top:16px;font-size:.8rem">Não é você? <a href="#" id="naoSou" style="color:var(--ouro)">Toque aqui</a></p></div>`;
+    document.getElementById("btnVer").onclick = ()=>abrirSorteio({giver:eu.g, receiver:st.par[eu.g], jaRevelado:true});
+    document.getElementById("naoSou").onclick = e=>{ e.preventDefault(); guardar(null); carregar(); };
+    return;
+  }
+
+  const faltam = PESSOAS.length - Object.keys(st.feito).length;
+  box.innerHTML = `<h2>Quem é você?</h2>
+    <p class="dica">Toque no <b>seu</b> nome e depois em <b>Sortear</b>. O resultado é secreto, só você vai ver! 🤫<br>
+    <span style="font-size:.85rem">${faltam} de ${PESSOAS.length} ainda não sortearam</span></p>
+    <div class="grade" id="grade">${gradeHTML(st)}</div>`;
+  document.getElementById("grade").onclick = e=>{
+    const b = e.target.closest(".pessoa"); if(!b || b.disabled) return;
+    const i = +b.dataset.i;
+    abrirSorteio({
+      giver:i, receiver:st.par[i],
+      antesDeSortear: async ()=>{
+        const atualizado = await Banco.ler();
+        if(!atualizado || atualizado.id !== st.id){ toast("O sorteio foi reiniciado. Recarregando..."); return false; }
+        const ok = await Banco.marcar(i);
+        if(!ok){ toast(PESSOAS[i].nome + " já fez o sorteio!"); return false; }
+        guardar({id:st.id, g:i});
+        return true;
+      },
+      depois: carregar
+    });
+  };
+}
+carregar();
+</script>
+</body>
+</html>
